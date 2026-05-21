@@ -27,10 +27,11 @@ jobs:
 
       - name: Install lightsailctl
         run: |
-          curl -fsSL "https://s3.us-west-2.amazonaws.com/lightsailctl/latest/linux-amd64/lightsailctl-linux-amd64" \
+          # Official URL (see AWS docs — binary is named "lightsailctl", not lightsailctl-linux-amd64)
+          curl -fsSL "https://s3.us-west-2.amazonaws.com/lightsailctl/latest/linux-amd64/lightsailctl" \
             -o /usr/local/bin/lightsailctl
           chmod +x /usr/local/bin/lightsailctl
-          lightsailctl --version || true
+          /usr/local/bin/lightsailctl --version
 
       - name: Build Docker image
         run: docker build -t promptshield-api:latest .

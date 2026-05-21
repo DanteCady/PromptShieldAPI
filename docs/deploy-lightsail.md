@@ -99,7 +99,7 @@ On your laptop (AWS CLI + Docker installed):
 
 ```bash
 # Install lightsailctl (macOS example)
-curl "https://s3.us-west-2.amazonaws.com/lightsailctl/latest/darwin-amd64/lightsailctl-darwin-amd64" -o lightsailctl
+curl "https://s3.us-west-2.amazonaws.com/lightsailctl/latest/darwin-amd64/lightsailctl" -o lightsailctl
 chmod +x lightsailctl
 sudo mv lightsailctl /usr/local/bin/
 
