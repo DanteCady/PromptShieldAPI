@@ -1,0 +1,9 @@
+id: internal_copilot
+name: Internal Copilot
+description: Strict injection and secret controls for employee copilots with code access.
+threshold_warn: 32
+threshold_block: 58
+enable_review: true
+category_multipliers:
+  injection: 1.3
+  secret: 1.25

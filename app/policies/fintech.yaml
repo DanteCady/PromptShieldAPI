@@ -1,0 +1,11 @@
+id: fintech
+name: Fintech
+description: Elevated PCI, AML/KYC, and secret detection for financial services.
+threshold_warn: 35
+threshold_block: 60
+review_threshold: 50
+enable_review: true
+category_multipliers:
+  secret: 1.2
+  compliance: 1.25
+  pii: 1.15
