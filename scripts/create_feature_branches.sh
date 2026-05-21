@@ -22,7 +22,10 @@ merge_feature() {
   if [ "$#" -gt 0 ]; then
     git checkout "$INTEGRATION" -- "$@"
   fi
+  git reset HEAD data/ 2>/dev/null || true
+  git checkout HEAD -- data/ 2>/dev/null || true
   git add -A
+  git reset HEAD data/*.db 2>/dev/null || true
   if git diff --cached --quiet; then
     echo "No changes for $branch, skipping commit."
   else
