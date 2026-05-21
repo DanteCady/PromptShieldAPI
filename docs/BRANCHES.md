@@ -30,7 +30,7 @@ git checkout feat/policy-packs
 | `feat/messages-envelope` | `messages[]` + `context_role` | `tests/test_pipeline.py` (pipeline already supports roles) |
 | `feat/output-scan` | `POST /v1/scan/output` | `app/services/detectors/output.py` |
 | `feat/custom-inline-rules` | `custom_block` / `custom_allow` | `app/services/detectors/custom.py` |
-| `feat/batch-scan` | `POST /v1/scan/batch` | `BatchScanRequest` in schemas + batch handler in `scan.py` (merged with response-v2 routes) |
+| `feat/batch-scan` | `POST /v1/scan/batch` | `app/api/routes/scan.py`, `BatchScanRequest`, `tests/test_batch_scan.py` |
 | `feat/feedback-api` | `POST /v1/feedback` | `app/api/routes/feedback.py`, `app/services/storage.py` |
 | `feat/plan-gating` | RapidAPI tier limits | `app/middleware/plan_limits.py`, `docs/rapidapi-docs.md` |
 
@@ -74,4 +74,4 @@ git tag v2.0.0 main
 ## Notes
 
 - `data/*.db` is gitignored; never commit SQLite files.
-- Branches `feat/batch-scan` and `feat/threat-intel-feed` may share files with adjacent merges; use `git log feat/<name> -1` for the anchor commit.
+- Use `git log feat/<name> -1` to find each branch tip commit.
