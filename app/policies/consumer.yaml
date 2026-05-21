@@ -1,0 +1,8 @@
+id: consumer
+name: Consumer App
+description: COPPA/CCPA-aware posture for consumer-facing chat products.
+threshold_warn: 38
+threshold_block: 65
+category_multipliers:
+  compliance: 1.15
+  pii: 1.1

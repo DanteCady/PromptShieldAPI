@@ -1,0 +1,7 @@
+id: default
+name: Default
+description: Balanced detection for general-purpose LLM applications.
+threshold_warn: 40
+threshold_block: 70
+review_threshold: 55
+enable_review: false

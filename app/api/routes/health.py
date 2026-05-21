@@ -14,4 +14,5 @@ async def health_check() -> HealthResponse:
         service=settings.app_name,
         version=settings.app_version,
         environment=settings.environment,
+        rules_version=settings.rules_version,
     )

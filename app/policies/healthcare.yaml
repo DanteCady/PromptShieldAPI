@@ -1,0 +1,13 @@
+id: healthcare
+name: Healthcare
+description: Stricter PHI and HIPAA-oriented screening for clinical and health apps.
+threshold_warn: 30
+threshold_block: 55
+review_threshold: 45
+enable_review: true
+severity_multipliers:
+  critical: 1.15
+  high: 1.1
+category_multipliers:
+  pii: 1.25
+  compliance: 1.3

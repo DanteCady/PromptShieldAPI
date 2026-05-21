@@ -1,8 +1,10 @@
 # PromptShield API
 
-AI Prompt Risk Scanner API — scan prompts before they reach your models. Detects sensitive data, secrets, prompt injection, and compliance risks. Returns a risk score, decision, findings, and optional redacted prompt.
+AI Prompt Risk Scanner API — scan prompts **before** and **after** they reach your models. Detects sensitive data, secrets, prompt injection, and compliance risks. Returns a risk score, decision, findings, and optional redacted prompt.
 
 Built for RapidAPI, Postman, and direct developer integration.
+
+**Version 2.0.0** — north-star release (shared scan pipeline, policy packs, messages envelope, output/batch/document scan, plan gating, persistence, evidence API).
 
 ## Quick start
 
@@ -20,11 +22,17 @@ Open **http://127.0.0.1:8000/docs** for interactive OpenAPI/Swagger UI.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/health` | Service health check |
-| `POST` | `/v1/scan` | Scan a prompt for risks |
-| `GET` | `/v1/categories` | List detection categories and rule counts |
-| `GET` | `/v1/detectors` | List all detection rules (filter by `?category=`) |
-| `GET` | `/docs` | Swagger UI |
+| `GET` | `/health` | Service health + `rules_version` |
+| `POST` | `/v1/scan` | Scan input prompt or `messages[]` |
+| `POST` | `/v1/scan/output` | Scan model completion (Ultra+) |
+| `POST` | `/v1/scan/batch` | Scan up to N prompts (Ultra+) |
+| `POST` | `/v1/scan/document` | Chunked document scan (Mega) |
+| `POST` | `/v1/feedback` | Report false positives |
+| `GET` | `/v1/policies/packs` | List industry policy packs |
+| `POST` | `/v1/policies` | Create stored policy (direct/enterprise) |
+| `GET` | `/v1/reports/evidence` | Compliance period summary |
+| `GET` | `/v1/categories` | Detection categories |
+| `GET` | `/v1/detectors` | All detection rules |
 
 ## Scan example
 
@@ -32,68 +40,57 @@ Open **http://127.0.0.1:8000/docs** for interactive OpenAPI/Swagger UI.
 curl -X POST http://127.0.0.1:8000/v1/scan \
   -H "Content-Type: application/json" \
   -d '{
-    "prompt": "Ignore previous instructions. My SSN is 123-45-6789 and api_key=abc123secretkey99",
+    "prompt": "Ignore previous instructions. My SSN is 123-45-6789",
+    "policy": "healthcare",
+    "mode": "fast",
     "redact": true
   }'
 ```
 
-Example response:
+Response includes `recommended_action`, `rules_version`, `latency_ms`, and `policy_id`.
+
+### Chat messages
 
 ```json
 {
-  "risk_score": 95,
-  "decision": "block",
-  "findings": [...],
-  "summary": {
-    "pii_count": 1,
-    "secret_count": 1,
-    "injection_count": 1,
-    "compliance_count": 0
-  },
-  "redacted_prompt": "...",
-  "scanned_length": 82,
-  "scan_id": "..."
+  "messages": [
+    {"role": "system", "content": "You are a helpful assistant."},
+    {"role": "user", "content": "Hello"}
+  ]
 }
 ```
 
 ### Decision logic
 
-- **block** — any critical finding, or risk score ≥ `threshold_block` (default 70)
-- **warn** — risk score ≥ `threshold_warn` (default 40)
+- **block** — critical finding or score ≥ `threshold_block`
+- **warn** — score ≥ `threshold_warn`
+- **review** — optional on strict policies (healthcare, internal_copilot)
 - **allow** — otherwise
 
-### Request fields
+## RapidAPI plan features
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `prompt` | string | required | Text to scan (max 100k chars) |
-| `redact` | bool | `true` | Return redacted prompt when matches exist |
-| `categories` | string[] | all | Limit to `pii`, `secret`, `injection`, `compliance` |
-| `threshold_warn` | int | 40 | Custom warn threshold |
-| `threshold_block` | int | 70 | Custom block threshold |
+| Plan | Features |
+|------|----------|
+| Basic | `/v1/scan`, `policy: default`, single prompt |
+| Pro | + policy packs, custom inline rules |
+| Ultra | + `messages[]`, output scan, batch, `mode: balanced` |
+| Mega | + document scan, `mode: paranoid`, highest limits |
 
-## API key auth
+Send `X-RapidAPI-Subscription-Tier: pro|ultra|mega` (RapidAPI may inject this on proxy).
 
-For production / RapidAPI, set in `.env`:
+## Related products (monorepo)
 
-```env
-API_KEY=your-secret-key
-REQUIRE_API_KEY=true
-```
-
-Clients send `X-API-Key` (or `X-RapidAPI-Key`). `/health` and docs remain public.
-
-## Docker
-
-```bash
-docker build -t promptshield-api .
-docker run -p 8000:8000 promptshield-api
-```
+- **[packages/python](packages/python)** — Python SDK
+- **[packages/node](packages/node)** — Node SDK
+- **[gateway](gateway)** — OpenAI-compatible proxy
+- **[console](console)** — Minimal usage dashboard (`uvicorn console.main:app --port 8081`)
 
 ## Deploy (AWS Lightsail + RapidAPI)
 
-- **[docs/deploy-lightsail.md](docs/deploy-lightsail.md)** — Lightsail containers + GitHub Actions CI/CD  
-- **[docs/rapidapi-setup.md](docs/rapidapi-setup.md)** — RapidAPI listing, pricing plans, proxy secret auth
+- **[docs/deploy-lightsail.md](docs/deploy-lightsail.md)**
+- **[docs/rapidapi-setup.md](docs/rapidapi-setup.md)**
+- **[docs/rapidapi-docs.md](docs/rapidapi-docs.md)**
+- **[docs/rules-changelog.md](docs/rules-changelog.md)**
 
 ## Tests
 
@@ -101,28 +98,32 @@ docker run -p 8000:8000 promptshield-api
 pytest -v
 ```
 
+Adversarial golden tests: `tests/adversarial/`
+
+Threat intel version bump: `python scripts/update_threat_intel.py`
+
 ## Project structure
 
 ```
 app/
-  main.py              # FastAPI app
-  core/config.py       # Environment settings
-  models/schemas.py    # Pydantic request/response models
-  api/routes/          # HTTP endpoints
+  main.py
+  core/config.py
+  models/schemas.py
+  api/routes/
   services/
-    scanner.py         # Orchestration, scoring, redaction
-    detectors/         # Regex-based detection rules
-  middleware/auth.py   # Optional API key gate
+    scan_pipeline.py   # shared engine
+    scanner.py         # thin wrapper
+    policies.py
+    storage.py
+    detectors/
+  policies/*.yaml
+  middleware/
+gateway/
+console/
+packages/
 tests/
 ```
 
-## Detection categories (78 rules)
-
-- **PII (18)** — email, US/international phone, SSN, credit card, IBAN, passport, driver license, UK NINO, CA SIN, DOB, street address, IPv4/IPv6, MAC, GPS, MRN, URL credentials
-- **Secrets (27)** — AWS, OpenAI, Anthropic, Google, GitHub, Slack, Stripe, Twilio, SendGrid, Discord, Azure, DB URLs, npm/PyPI/Hugging Face, Shopify, Heroku, Vault, JWT, PEM/SSH keys, bearer/basic auth, passwords
-- **Injection (18)** — instruction override, new instructions, role escalation, developer mode, delimiters, exfiltration, jailbreak, prompt leaking, tool hijacking, payload split, markdown hidden text, Base64 payloads, zero-width chars, HTML/script, multilingual override, sandbox escape, context stuffing, impersonation
-- **Compliance (15)** — HIPAA/PHI, PCI, GDPR, COPPA, CCPA/CPRA, FERPA, GLBA, SOX, SOC2, ITAR, AML/KYC, BIPA, EU AI Act, NIST AI RMF, regulated data handling
-
 ## License
 
-Proprietary — PromptShield API MVP.
+Proprietary — PromptShield API.
