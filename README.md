@@ -90,6 +90,10 @@ docker build -t promptshield-api .
 docker run -p 8000:8000 promptshield-api
 ```
 
+## Deploy (AWS Lightsail + RapidAPI)
+
+Step-by-step: **[docs/deploy-lightsail.md](docs/deploy-lightsail.md)** — Container service (not WordPress/LAMP blueprint), GitHub Actions CI/CD, HTTPS URL, RapidAPI base URL.
+
 ## Tests
 
 ```bash
