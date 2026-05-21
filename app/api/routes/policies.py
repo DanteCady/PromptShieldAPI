@@ -17,7 +17,13 @@ router = APIRouter(prefix="/v1", tags=["Policies"])
 @router.get("/policies/packs", response_model=list[PolicyPackInfo])
 async def list_policy_packs() -> list[PolicyPackInfo]:
     return [
-        PolicyPackInfo(id=p.id, name=p.name, description=p.description)
+        PolicyPackInfo(
+            id=p.id,
+            name=p.name,
+            description=p.description,
+            enable_review=p.enable_review,
+            has_review_webhook=bool(p.review_webhook_url),
+        )
         for p in list_policy_configs()
     ]
 

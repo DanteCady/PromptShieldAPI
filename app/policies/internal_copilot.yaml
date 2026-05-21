@@ -4,6 +4,7 @@ description: Strict injection and secret controls for employee copilots with cod
 threshold_warn: 32
 threshold_block: 58
 enable_review: true
+# review_webhook_url: https://hooks.example.com/promptshield/review
 category_multipliers:
   injection: 1.3
   secret: 1.25

@@ -18,6 +18,7 @@ class PolicyConfig:
     threshold_block: int = 70
     review_threshold: int = 55
     enable_review: bool = False
+    review_webhook_url: Optional[str] = None
     severity_multipliers: dict[str, float] = field(default_factory=dict)
     category_multipliers: dict[str, float] = field(default_factory=dict)
     enabled_categories: Optional[list[str]] = None
@@ -32,6 +33,7 @@ def _parse_policy(data: dict[str, Any]) -> PolicyConfig:
         threshold_block=int(data.get("threshold_block", 70)),
         review_threshold=int(data.get("review_threshold", 55)),
         enable_review=bool(data.get("enable_review", False)),
+        review_webhook_url=data.get("review_webhook_url") or None,
         severity_multipliers=dict(data.get("severity_multipliers", {})),
         category_multipliers=dict(data.get("category_multipliers", {})),
         enabled_categories=data.get("enabled_categories"),

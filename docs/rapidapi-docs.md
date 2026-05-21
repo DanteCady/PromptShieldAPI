@@ -47,6 +47,7 @@ Free: `/health`, `/v1/categories`, `/v1/detectors`, `/v1/policies/packs`, `/v1/f
 | `custom_allow` | string[] | No | — | Regex patterns to suppress matches (Pro+) |
 | `threshold_warn` | integer | No | pack default | Risk score ≥ this → `warn` |
 | `threshold_block` | integer | No | pack default | Risk score ≥ this → `block` |
+| `review_webhook_url` | string | No | policy/env | HTTPS URL called when `decision` is `review` (enterprise/direct) |
 
 **Example**
 
@@ -73,6 +74,30 @@ Free: `/health`, `/v1/categories`, `/v1/detectors`, `/v1/policies/packs`, `/v1/f
 | `latency_ms` | Server processing time |
 | `policy_id` | Applied policy pack id |
 | `mode` | Scan mode used |
+
+---
+
+## Scan modes (not a neural ML model)
+
+| `mode` | Behavior |
+|--------|----------|
+| `fast` | Regex/rule detectors only (default). Lowest latency. |
+| `balanced` | Regex + **heuristic** semantic phrase checks (Ultra+). |
+| `paranoid` | Regex + stricter heuristics (Mega). |
+
+`balanced` and `paranoid` do **not** call an external LLM or embedding model. Findings from the extra layer use ids like `heuristic.semantic.*`. Server flag `ENABLE_ML_JUDGE` is reserved for a future optional ML integration.
+
+---
+
+## Review webhooks (enterprise / direct)
+
+When a policy has `enable_review: true` (e.g. `healthcare`, `internal_copilot`) and risk lands in the review band, `decision` is `review` and PromptShield POSTs a JSON payload to:
+
+1. `review_webhook_url` on the scan request (overrides), or  
+2. `review_webhook_url` in a stored policy YAML (`POST /v1/policies`), or  
+3. Server env `DEFAULT_REVIEW_WEBHOOK_URL`
+
+Payload includes `scan_id`, `decision`, `risk_score`, `policy_id`, masked `preview`, and `timestamp`. Sign with `WEBHOOK_SIGNING_SECRET` via header `X-PromptShield-Signature` (HMAC-SHA256).
 
 ---
 

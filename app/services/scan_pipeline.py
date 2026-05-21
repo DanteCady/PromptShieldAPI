@@ -23,6 +23,7 @@ from app.services.detectors.base import Detector, DetectorMatch
 from app.services.detectors.custom import build_custom_detectors
 from app.services.detectors.ml import run_ml_layer
 from app.services.policies import PolicyConfig, get_policy_config, resolve_policy_id
+from app.services.review_webhook import resolve_review_webhook_url
 
 SEVERITY_WEIGHTS: dict[FindingSeverity, int] = {
     FindingSeverity.LOW: 8,
@@ -323,6 +324,9 @@ class ScanPipeline:
             threshold_block=request.threshold_block,
             redact=request.redact,
             enable_review=policy.enable_review,
+            review_webhook_url=resolve_review_webhook_url(
+                request, policy, self.settings
+            ),
         )
         return self.run(ctx)
 

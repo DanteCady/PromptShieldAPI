@@ -97,7 +97,13 @@ class ScanRequest(BaseModel):
         None, description="Stored policy id from /v1/policies (overrides policy pack)"
     )
     mode: Optional[ScanMode] = Field(
-        ScanMode.FAST, description="fast=regex only; balanced/paranoid add semantic layer"
+        ScanMode.FAST,
+        description="fast=regex only; balanced/paranoid add heuristic semantic layer",
+    )
+    review_webhook_url: Optional[str] = Field(
+        None,
+        max_length=2048,
+        description="HTTPS URL notified when decision is review (overrides policy pack URL)",
     )
     threshold_warn: Optional[int] = Field(
         None, ge=0, le=100, description="Risk score at or above triggers warn"
@@ -179,6 +185,8 @@ class PolicyPackInfo(BaseModel):
     id: str
     name: str
     description: str
+    enable_review: bool = False
+    has_review_webhook: bool = False
 
 
 class StoredPolicyCreate(BaseModel):

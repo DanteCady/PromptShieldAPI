@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     default_decision_threshold_warn: int = 40
     default_decision_threshold_block: int = 70
 
+    # Reserved for future real ML integration; balanced/paranoid use heuristics regardless.
     enable_ml_judge: bool = False
 
     database_url: str = "sqlite:///./data/promptshield.db"
@@ -33,6 +34,7 @@ class Settings(BaseSettings):
     scan_retention_days: int = 90
 
     webhook_signing_secret: str = ""
+    default_review_webhook_url: str = ""
 
     max_custom_rules: int = 10
     max_batch_size_basic: int = 1

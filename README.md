@@ -60,6 +60,12 @@ Response includes `recommended_action`, `rules_version`, `latency_ms`, and `poli
 }
 ```
 
+### Scan modes
+
+- `fast` — regex detectors only  
+- `balanced` / `paranoid` — adds **heuristic** semantic checks (not a neural model)  
+- `review` decision + `review_webhook_url` for human-in-the-loop (strict policy packs)
+
 ### Decision logic
 
 - **block** — critical finding or score ≥ `threshold_block`
