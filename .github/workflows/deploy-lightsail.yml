@@ -58,6 +58,7 @@ jobs:
           ENVIRONMENT: ${{ secrets.ENVIRONMENT || 'production' }}
           REQUIRE_API_KEY: ${{ secrets.REQUIRE_API_KEY || 'true' }}
           API_KEY: ${{ secrets.PROMPTSHIELD_API_KEY }}
+          RAPIDAPI_PROXY_SECRET: ${{ secrets.RAPIDAPI_PROXY_SECRET }}
           IMAGE: ${{ steps.push.outputs.image }}
           SERVICE_NAME: ${{ secrets.LIGHTSAIL_SERVICE_NAME }}
           AWS_REGION: ${{ secrets.AWS_REGION }}
@@ -74,7 +75,8 @@ jobs:
                 "environment": {
                   "ENVIRONMENT": "${ENVIRONMENT}",
                   "REQUIRE_API_KEY": "${REQUIRE_API_KEY}",
-                  "API_KEY": "${API_KEY}"
+                  "API_KEY": "${API_KEY}",
+                  "RAPIDAPI_PROXY_SECRET": "${RAPIDAPI_PROXY_SECRET}"
                 },
                 "ports": {
                   "8000": "HTTP"

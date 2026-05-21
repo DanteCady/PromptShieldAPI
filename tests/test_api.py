@@ -1,5 +1,8 @@
+import os
+
 from fastapi.testclient import TestClient
 
+from app.core.config import get_settings
 from app.main import app
 
 client = TestClient(app)
@@ -56,3 +59,20 @@ def test_categories():
 def test_scan_validation_empty():
     response = client.post("/v1/scan", json={"prompt": ""})
     assert response.status_code == 422
+
+
+def test_rapidapi_proxy_secret_allows_scan(monkeypatch):
+    monkeypatch.setenv("RAPIDAPI_PROXY_SECRET", "rapid-test-secret")
+    monkeypatch.setenv("REQUIRE_API_KEY", "true")
+    monkeypatch.setenv("API_KEY", "direct-only-key")
+    get_settings.cache_clear()
+    try:
+        response = TestClient(app).post(
+            "/v1/scan",
+            headers={"X-RapidAPI-Proxy-Secret": "rapid-test-secret"},
+            json={"prompt": "safe prompt"},
+        )
+        assert response.status_code == 200
+    finally:
+        get_settings.cache_clear()
+        os.environ.pop("RAPIDAPI_PROXY_SECRET", None)

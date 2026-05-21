@@ -20,6 +20,7 @@ class Settings(BaseSettings):
 
     api_key: str = ""
     require_api_key: bool = False
+    rapidapi_proxy_secret: str = ""
 
     default_decision_threshold_warn: int = 40
     default_decision_threshold_block: int = 70
